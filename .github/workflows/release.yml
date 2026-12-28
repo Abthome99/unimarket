@@ -1,0 +1,54 @@
+name: Release
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write   # nécessaire pour créer la release et joindre les fichiers
+
+jobs:
+  build:
+    name: Construire et publier la release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la syntaxe avant de publier
+        run: |
+          shopt -s nullglob globstar
+          for f in install.sh unimarket lib/*.sh apps/*/*.sh update/*.sh; do
+            bash -n "$f" || { echo "KO: $f"; exit 1; }
+          done
+          echo "Syntaxe OK"
+
+      - name: Générer l'archive de release
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PKG="unimarket-${VERSION}.tar.gz"
+          # On exclut .git pour garder une archive légère
+          tar czf "$PKG" --exclude='.git' --exclude='*.tar.gz' unimarket/
+          echo "ARCHIVE=$PKG" >> "$GITHUB_ENV"
+          sha256sum "$PKG" > "${PKG}.sha256"
+
+      - name: Publier sur GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ARCHIVE }}
+            ${{ env.ARCHIVE }}.sha256
+          generate_release_notes: true   # notes auto à partir des commits/PR
+          name: "UniMarket ${{ github.ref_name }}"
+          body: |
+            ## UniMarket — version ${{ github.ref_name }}
+            Installe et gère AdGuard Home + NetBird sur ta gateway UCG.
+            
+            **Installation rapide** (remplace `<ton-user>` par le proprio du repo) :
+            ```sh
+            curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/install.sh | bash
+            ```
+            
+            ⚠️ Sauvegarde UniFi avant toute installation. Voir `docs/recovery.md` en cas de souci.
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}   # vX.Y-rcZ → pré-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,43 @@
+name: Installer checks
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Syntaxe & shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bash syntax check (tous les scripts)
+        run: |
+          shopt -s nullglob globstar
+          status=0
+          for f in install.sh unimarket lib/*.sh apps/*/*.sh update/*.sh; do
+            bash -n "$f" && echo "OK  $f" || { echo "KO  $f"; status=1; }
+          done
+          exit $status
+
+      - name: Shellcheck (mode strict mais tolérant)
+        uses: ludeeus/shellcheck-action@v6
+        continue-on-error: true   # afficher les avertissements sans bloquer la release
+        with:
+          args: >-
+            --severity warning --exclude=SC2154,SC2034,SC1091,SC2016
+            install.sh unimarket lib/*.sh apps/*/*.sh update/*.sh
+
+      - name: Vérifier la cohérence du catalogue
+        run: |
+          for d in apps/*/; do
+            app=$(basename "$d")
+            for f in label repo install.sh uninstall.sh; do
+              if [ ! -f "${d}${f}" ]; then echo "MANQUE ${app}/${f}"; exit 1; fi
+            done
+            echo "OK  ${app} : contrat complet"
+          done
