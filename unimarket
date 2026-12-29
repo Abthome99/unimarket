@@ -2,9 +2,16 @@
 # UniMarket - Menu principal d'installation/gestion des apps de sécurité réseau
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export UNIMARKET_HOME="$HERE"
-source "$HERE/lib/common.sh"
+# Résolution du répertoire d'installation :
+# - Cas nominal : lancé depuis /data/unimarket (ou via le lien/copie dans PATH)
+#   → on privilégie l'emplacement canonique /data/unimarket s'il existe.
+# - Mode dev : exécution depuis un checkout du dépôt → on utilise le dossier du script.
+if [ -f "/data/unimarket/lib/common.sh" ]; then
+  export UNIMARKET_HOME="/data/unimarket"
+else
+  export UNIMARKET_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
+source "$UNIMARKET_HOME/lib/common.sh"
 
 show_menu() {
   local n=1 apps=() i

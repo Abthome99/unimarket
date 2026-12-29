@@ -1,5 +1,17 @@
 # Changelog UniMarket
 
+## v0.1.4 — 2026-12-29
+
+**Correctif : menu introuvable après installation (`lib/common.sh: No such file or directory`).**
+
+- Cause : le script `unimarket` déduisait son chemin (`HERE`) depuis sa propre position.
+  Installé dans `/usr/local/bin/`, il cherchait donc `lib/common.sh` à côté de lui
+  (`/usr/local/bin/lib/...`) au lieu de `/data/unimarket/lib/...`.
+- Fix : résolution prioritaire de l'emplacement canonique `/data/unimarket` (si présent),
+  repli sur le dossier du script en mode développement depuis un checkout.
+
+## v0.1.3 — 2026-12-29
+
 Toutes modifications ou correctifs déclenchent une **nouvelle version** taguée,
 publiée automatiquement sur GitHub Releases (workflow `.github/workflows/release.yml`),
 avec la version courante épinglée dans `install.sh` (`VERSION=`).
