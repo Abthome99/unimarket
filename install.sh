@@ -6,7 +6,9 @@ set -euo pipefail
 
 INSTALL_DIR="/data/unimarket"
 BIN_LINK="/usr/local/bin/unimarket"
-REPO_TARBALL="https://codeload.github.com/<USER>/unimarket/tar.gz/refs/tags/v0.1.0"  # à remplacer
+# Archive de la release courante (générée automatiquement par .github/workflows/release.yml)
+VERSION="0.1.0"
+REPO_TARBALL="https://codeload.github.com/Abthome99/unimarket/tar.gz/refs/tags/v${VERSION}"
 
 log() { printf '\e[1;32m[UniMarket]\e[0m %s\n' "$*"; }
 err() { printf '\e[1;31m[UniMarket][ERREUR]\e[0m %s\n' "$*" >&2; exit 1; }

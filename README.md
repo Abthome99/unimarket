@@ -14,11 +14,10 @@ Apps disponibles :
 Ouvre **UniFi Network → Devices → ta gateway → Settings → Debug**, puis :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/<TON-USER>/unimarket/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Abthome99/unimarket/main/install.sh | bash
 ```
 
-> ⚠️ Remplace `<TON-USER>` une fois le dépôt publié sur GitHub.
-> Sauvegarde UniFi avant toute installation : l'installateur tourne en root et peut affecter la garantie.
+> ⚠️ Sauvegarde UniFi avant toute installation : l'installateur tourne en root et peut affecter la garantie.
 
 ## Recharger le menu
 
