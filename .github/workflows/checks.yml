@@ -25,12 +25,11 @@ jobs:
           exit $status
 
       - name: Shellcheck (mode strict mais tolérant)
-        uses: ludeeus/shellcheck-action@v6
         continue-on-error: true   # afficher les avertissements sans bloquer la release
-        with:
-          args: >-
-            --severity warning --exclude=SC2154,SC2034,SC1091,SC2016
-            install.sh unimarket lib/*.sh apps/*/*.sh update/*.sh
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck >/dev/null
+          shellcheck --severity=warning --exclude=SC2154,SC2034,SC1091,SC2016 \
+            install.sh unimarket lib/*.sh apps/*/*.sh update/*.sh || true
 
       - name: Vérifier la cohérence du catalogue
         run: |

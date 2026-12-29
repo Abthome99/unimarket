@@ -7,8 +7,8 @@ set -euo pipefail
 INSTALL_DIR="/data/unimarket"
 BIN_LINK="/usr/local/bin/unimarket"
 # Archive de la release courante (générée automatiquement par .github/workflows/release.yml)
-VERSION="0.1.0"
-REPO_TARBALL="https://codeload.github.com/Abthome99/unimarket/tar.gz/refs/tags/v${VERSION}"
+VERSION="0.1.1"
+REPO_TARBALL="https://github.com/Abthome99/unimarket/releases/download/v${VERSION}/unimarket-${VERSION}.tar.gz"
 
 log() { printf '\e[1;32m[UniMarket]\e[0m %s\n' "$*"; }
 err() { printf '\e[1;31m[UniMarket][ERREUR]\e[0m %s\n' "$*" >&2; exit 1; }
@@ -36,8 +36,13 @@ trap 'rm -rf "$TMP"' EXIT
 
 curl -fsSL "$REPO_TARBALL" -o "$TMP/src.tar.gz" || err "Téléchargement impossible (vérifiez REPO_TARBALL)."
 tar xzf "$TMP/src.tar.gz" -C "$TMP"
-SRC_DIR=$(find "$TMP" -maxdepth 1 -type d -name 'unimarket-*' | head -1)
-[ -n "$SRC_DIR" ] || err "Arborescence du dépôt introuvable dans l'archive."
+# L'archive peut avoir un dossier préfixé (unimarket-X.Y.Z) ou être plate : on gère les deux cas
+SRC_DIR=$(find "$TMP" -mindepth 1 -maxdepth 2 -type d -name 'unimarket*' | head -1)
+if [ -z "$SRC_DIR" ]; then
+  # Pas de dossier unimarket* : l'archive est plate, on utilise la racine directement
+  SRC_DIR="$TMP"
+fi
+[ -f "$SRC_DIR/install.sh" ] || err "install.sh introuvable dans l'archive."
 
 # Conserver les apps déjà installées (/data/unimarket/apps ne sera pas écrasé)
 mv "$INSTALL_DIR/old" "$TMP/keep-apps" 2>/dev/null || true

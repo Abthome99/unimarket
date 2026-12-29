@@ -25,10 +25,13 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           PKG="unimarket-${VERSION}.tar.gz"
-          # On exclut .git pour garder une archive légère
-          tar czf "$PKG" --exclude='.git' --exclude='*.tar.gz' unimarket/
+          # Le checkout place les fichiers à la racine du workspace.
+          # On remonte d'un niveau et on archive le dossier du repo avec son préfixe.
+          REPO_DIR=$(basename "$GITHUB_WORKSPACE")
+          tar czf "$PKG" --exclude='.git' --exclude='*.tar.gz' -C "$GITHUB_WORKSPACE/.." "$REPO_DIR"
           echo "ARCHIVE=$PKG" >> "$GITHUB_ENV"
           sha256sum "$PKG" > "${PKG}.sha256"
+          ls -l "$PKG"
 
       - name: Publier sur GitHub Releases
         uses: softprops/action-gh-release@v2
