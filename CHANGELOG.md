@@ -1,5 +1,25 @@
 # Changelog UniMarket
 
+## v0.1.7 — 2026-12-29
+
+**Correctif : panneau AdGuard Home inaccessible après installation (pas d'accès web).**
+
+- Cause n°1 : le service systemd référençait un fichier `config.yaml` que le script ne
+  créait jamais → AdGuardHome tournait avec **ses ports par défaut** (souvent ~3000)
+  au lieu du port demandé pendant l'installation (3210).
+- Cause n°2 : conflit sur le port DNS 53 déjà occupé par le résolveur UniFi → signalé
+  clairement mais AdGuard peut ne pas démarrer correctement.
+- Corrections :
+  - écriture d'une `AdGuardHome.yaml` initiale au schéma `bind_components`
+    (port web choisi + DNS 53) — **uniquement si le fichier n'existe pas**,
+    pour ne jamais écraser le compte admin choisi par l'utilisateur ;
+  - flags systemd alignés sur jcastro/unifi-app-store (`--work-dir`, `--no-check-update`,
+    `WorkingDirectory`, `UMask=0077`) ;
+  - détection du port **réellement écouté** via `ss` après démarrage et affichage de
+    l'URL exacte du panneau (au lieu d'une hypothèse) + message si le port diffère
+    du port demandé ;
+  - diagnostic en cas d'échec : instructions `journalctl`/`systemctl status` affichées.
+
 ## v0.1.6 — 2026-12-29
 
 **Correctif : installation d'AdGuard Home impossible (`CONF_FILE: unbound variable`).**
