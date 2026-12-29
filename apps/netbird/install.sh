@@ -22,6 +22,8 @@ fi
 # shellcheck disable=SC1091
 source "$conf_file"
 
+# Défensive : si un ancien fichier de conf sans MGMT_URL existe, on ne plante pas
+MGMT_URL="${MGMT_URL:-netbird.io}"
 setup_key="${SETUP_KEY:-}"
 if [ ! -f "$bin_dir/netbird" ]; then
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT

@@ -1,5 +1,24 @@
 # Changelog UniMarket
 
+## v0.1.6 — 2026-12-29
+
+**Correctif : installation d'AdGuard Home impossible (`CONF_FILE: unbound variable`).**
+
+- Symptôme constaté sur UCG-Max en sélectionnant l'app 1 du menu :
+  `apps/adguardhome/install.sh: line 14: CONF_FILE: unbound variable`.
+- Cause : incohérence de casse — la variable est définie `conf_file` (minuscules)
+  mais référencée `$CONF_FILE` (majuscules) aux lignes 14/17/19. Avec `set -u`,
+  toute variable non définie fait planter le script.
+- Second bug du même genre corrigé : ligne 54 utilisait `$TAG` au lieu de `$tag`
+  (plantage *après* un téléchargement réussi).
+- Améliorations associées :
+  - conflit port DNS 53 (déjà occupé par le résolveur UniFi) désormais signalé
+    explicitement avec marche à suivre, au lieu d'un échec silencieux ;
+  - vérification que `systemctl enable --now` réussit réellement (message clair +
+    sortie non nulle en cas d'échec) ;
+  - NetBird : `MGMT_URL` a désormais un défaut (`netbird.io`), robustesse si un
+    ancien fichier de config sans cette variable existait.
+
 ## v0.1.5 — 2026-12-29
 
 **Correctif : le menu se fermait immédiatement après « Choix : » (stdin consommé par le pipe).**

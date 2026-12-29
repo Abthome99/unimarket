@@ -7,7 +7,7 @@ set -euo pipefail
 INSTALL_DIR="/data/unimarket"
 BIN_LINK="/usr/local/bin/unimarket"
 # Archive de la release courante (générée automatiquement par .github/workflows/release.yml)
-VERSION="0.1.5"
+VERSION="0.1.6"
 # codeload = URL directe GitHub SANS redirection (compatible avec le curl
 # intégré à UniFi OS ; l'URL /releases/download/ renvoie un 302 vers un objet
 # signé que certains clients vieillis ne suivent pas → 404).
