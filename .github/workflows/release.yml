@@ -25,10 +25,11 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           PKG="unimarket-${VERSION}.tar.gz"
-          # Le checkout place les fichiers à la racine du workspace.
-          # On remonte d'un niveau et on archive le dossier du repo avec son préfixe.
+          # git archive : uniquement les fichiers versionnés, zéro warning,
+          # préfixe = nom du repo pour que install.sh retrouve son dossier
           REPO_DIR=$(basename "$GITHUB_WORKSPACE")
-          tar czf "$PKG" --exclude='.git' --exclude='*.tar.gz' -C "$GITHUB_WORKSPACE/.." "$REPO_DIR"
+          git -C "$GITHUB_WORKSPACE" archive --format=tar.gz \
+            --prefix="$REPO_DIR/" -o "$PKG" "$GITHUB_REF_NAME"
           echo "ARCHIVE=$PKG" >> "$GITHUB_ENV"
           sha256sum "$PKG" > "${PKG}.sha256"
           ls -l "$PKG"

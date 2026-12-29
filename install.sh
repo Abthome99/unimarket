@@ -7,7 +7,7 @@ set -euo pipefail
 INSTALL_DIR="/data/unimarket"
 BIN_LINK="/usr/local/bin/unimarket"
 # Archive de la release courante (générée automatiquement par .github/workflows/release.yml)
-VERSION="0.1.1"
+VERSION="0.1.2"
 REPO_TARBALL="https://github.com/Abthome99/unimarket/releases/download/v${VERSION}/unimarket-${VERSION}.tar.gz"
 
 log() { printf '\e[1;32m[UniMarket]\e[0m %s\n' "$*"; }
