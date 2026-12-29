@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # UniMarket - Installeur bootstrap pour passerelles UniFi (UCG)
-# Usage : coller dans la console Debug de la gateway :
-#   curl -fsSL https://raw.githubusercontent.com/Abthome99/unimarket/main/install.sh | bash
+# Usage : coller dans la console Debug de la gateway (forme qui préserve stdin/tty) :
+#   ( installer=$(curl -fsSL https://raw.githubusercontent.com/Abthome99/unimarket/main/install.sh) && bash -c "$installer" )
 set -euo pipefail
 
 INSTALL_DIR="/data/unimarket"
 BIN_LINK="/usr/local/bin/unimarket"
 # Archive de la release courante (générée automatiquement par .github/workflows/release.yml)
-VERSION="0.1.4"
+VERSION="0.1.5"
 # codeload = URL directe GitHub SANS redirection (compatible avec le curl
 # intégré à UniFi OS ; l'URL /releases/download/ renvoie un 302 vers un objet
 # signé que certains clients vieillis ne suivent pas → 404).

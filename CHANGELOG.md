@@ -1,5 +1,19 @@
 # Changelog UniMarket
 
+## v0.1.5 — 2026-12-29
+
+**Correctif : le menu se fermait immédiatement après « Choix : » (stdin consommé par le pipe).**
+
+- Symptôme constaté sur UCG-Max : `curl … | bash` → menu affiché, puis retour direct au prompt
+  bash ; taper `1` déclenchait `-bash: 1: command not found`.
+- Cause : avec `curl | bash`, stdin du script est le tube curl. Une fois le script lu,
+  `read -r choice` reçoit un EOF → la boucle se termine sans attendre de saisie.
+- Fix double sécurité :
+  1. `unimarket` bascule stdin sur `/dev/tty` s'il n'est pas un terminal interactif ;
+  2. la commande d'installation documentée (README + install.sh) adopte la forme
+     `( installer=$(curl …) && bash -c "$installer" )`, qui conserve le tty —
+     même pattern que celui utilisé par jcastro/unifi-app-store.
+
 ## v0.1.4 — 2026-12-29
 
 **Correctif : menu introuvable après installation (`lib/common.sh: No such file or directory`).**

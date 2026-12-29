@@ -2,6 +2,15 @@
 # UniMarket - Menu principal d'installation/gestion des apps de sécurité réseau
 set -euo pipefail
 
+# Le menu lit des saisies au clavier. S'il est lancé via un tube (ex. `curl | bash`),
+# stdin est déjà consommé → on bascule sur le terminal (/dev/tty) pour que read fonctionne.
+if [ ! -t 0 ] && [ -c /dev/tty ]; then
+  exec </dev/tty
+elif [ ! -t 0 ]; then
+  printf '\e[1;31m[UniMarket][ERREUR]\e[0m Pas de terminal interactif disponible pour le menu.\n' >&2
+  exit 1
+fi
+
 # Résolution du répertoire d'installation :
 # - Cas nominal : lancé depuis /data/unimarket (ou via le lien/copie dans PATH)
 #   → on privilégie l'emplacement canonique /data/unimarket s'il existe.

@@ -14,8 +14,11 @@ Apps disponibles :
 Ouvre **UniFi Network → Devices → ta gateway → Settings → Debug**, puis :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Abthome99/unimarket/main/install.sh | bash
+( installer=$(curl -fsSL https://raw.githubusercontent.com/Abthome99/unimarket/main/install.sh) && bash -c "$installer" )
 ```
+
+> 💡 Cette forme (capture du script puis `bash -c`) garantit que le menu garde l'accès
+> au clavier. Le simple `curl | bash` ferme le menu immédiatement car stdin est un tube.
 
 > ⚠️ Sauvegarde UniFi avant toute installation : l'installateur tourne en root et peut affecter la garantie.
 
