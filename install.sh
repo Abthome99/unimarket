@@ -1,17 +1,37 @@
 #!/usr/bin/env bash
 # UniMarket - Installeur bootstrap pour passerelles UniFi (UCG)
 # Usage : coller dans la console Debug de la gateway :
-#   curl -fsSL https://raw.githubusercontent.com/<to/>/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Abthome99/unimarket/main/install.sh | bash
 set -euo pipefail
 
 INSTALL_DIR="/data/unimarket"
 BIN_LINK="/usr/local/bin/unimarket"
 # Archive de la release courante (générée automatiquement par .github/workflows/release.yml)
-VERSION="0.1.2"
-REPO_TARBALL="https://github.com/Abthome99/unimarket/releases/download/v${VERSION}/unimarket-${VERSION}.tar.gz"
+VERSION="0.1.3"
+# codeload = URL directe GitHub SANS redirection (compatible avec le curl
+# intégré à UniFi OS ; l'URL /releases/download/ renvoie un 302 vers un objet
+# signé que certains clients vieillis ne suivent pas → 404).
+# URL de repli si codeload échoue (DNS, proxy, release absente)
+REPO_FALLBACKS=(
+  "https://github.com/Abthome99/unimarket/releases/download/v${VERSION}/unimarket-${VERSION}.tar.gz"
+)
 
-log() { printf '\e[1;32m[UniMarket]\e[0m %s\n' "$*"; }
-err() { printf '\e[1;31m[UniMarket][ERREUR]\e[0m %s\n' "$*" >&2; exit 1; }
+# Télécharge la première URL qui répond ; affiche celle qui a échoué
+download_src() {
+  local dest="$1" url
+  for url in "https://codeload.github.com/Abthome99/unimarket/tar.gz/refs/tags/v${VERSION}" "${REPO_FALLBACKS[@]}"; do
+    if curl -fsSL --retry 3 --max-time 120 "$url" -o "$dest"; then
+      log "Source récupérée depuis : $url"
+      return 0
+    fi
+    warn "Échec avec : $url"
+  done
+  return 1
+}
+
+log()  { printf '\e[1;32m[UniMarket]\e[0m %s\n' "$*"; }
+warn() { printf '\e[1;33m[UniMarket][ATTENTION]\e[0m %s\n' "$*" >&2; }
+err()  { printf '\e[1;31m[UniMarket][ERREUR]\e[0m %s\n' "$*" >&2; exit 1; }
 
 # --- Vérifications préalables ---
 [ "$(id -u)" -eq 0 ] || err "Installeur à lancer en root (via SSH ou console Debug)."
@@ -34,7 +54,12 @@ mkdir -p "$INSTALL_DIR"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-curl -fsSL "$REPO_TARBALL" -o "$TMP/src.tar.gz" || err "Téléchargement impossible (vérifiez REPO_TARBALL)."
+if ! download_src "$TMP/src.tar.gz"; then
+  err "Téléchargement impossible de la source v${VERSION}."
+  err "Vérifiez la connectivité Internet de la gateway, le proxy éventuel,"
+  err "et que le tag v${VERSION} existe bien sur GitHub."
+  exit 1
+fi
 tar xzf "$TMP/src.tar.gz" -C "$TMP"
 # L'archive peut avoir un dossier préfixé (unimarket-X.Y.Z) ou être plate : on gère les deux cas
 SRC_DIR=$(find "$TMP" -mindepth 1 -maxdepth 2 -type d -name 'unimarket*' | head -1)

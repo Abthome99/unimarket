@@ -1,0 +1,47 @@
+# Changelog UniMarket
+
+Toutes modifications ou correctifs déclenchent une **nouvelle version** taguée,
+publiée automatiquement sur GitHub Releases (workflow `.github/workflows/release.yml`),
+avec la version courante épinglée dans `install.sh` (`VERSION=`).
+
+## v0.1.3 — 2026-12-29
+
+**Correctif : install échouait en 404 sur les gateway UniFi (testé sur UCG-Max).**
+
+- Cause : l'URL `/releases/download/...` renvoie une **redirection HTTP 302** vers un objet
+  Azure signé (`release-assets.githubusercontent.com`). Le curl embarqué dans UniFi OS ne la
+  suit pas correctement → `curl: (22) ... 404`.
+- Fix : `REPO_TARBALL` pointe désormais vers **codeload.github.com** (URL directe, 200,
+  sans redirection), avec `--retry 3 --max-time 120` et un message d'erreur qui affiche
+  l'URL exacte qui a échoué.
+- Ajout de ce fichier CHANGELOG.md : chaque version documente son motif ici.
+
+## v0.1.2 — 2026-12-29
+
+**Correctifs CI/CD :**
+
+- `release.yml` : l'archive de release était **vide (1 Ko)** car `tar unimarket/` cherchait un
+  dossier qui n'existe pas dans le workspace du runner. Remplacé par `git archive` (fichiers
+  versionnés uniquement, préfixe `unimarket/`).
+- `checks.yml` : l'action `ludeeus/shellcheck-action@v6` n'existe pas → échec dès "Set up job".
+  Remplacée par un install shellcheck via apt en `continue-on-error` (avertissements non bloquants).
+- `install.sh` : détection du dossier source de l'archive rendue robuste (archive plate
+  ou préfixée), vérification que `install.sh` est bien présent avant copie.
+
+## v0.1.1 — 2026-12-29
+
+- Tag réémis après suppression du tag v0.1.0 cassé (release vide + workflow checks en échec).
+
+## v0.1.0 — 2026-12-28
+
+**Première version.** Store bash/TUI pour passerelles UniFi UCG (UCG-XD / UCG-Max /
+UCG-Fiber), apps de sécurité réseau :
+
+- 🛡️ **AdGuard Home** — blocage pub/tracking/malware DNS (port 53, panneau web sur port libre).
+- 🔗 **NetBird** — VPN mesh chiffré pour l'accès distant.
+- Menu principal (`unimarket`), installation bootstrap via `curl | bash` dans la console Debug.
+- Mises à jour automatiques quotidiennes (cron 4h17) via `update/updater.sh` + API GitHub
+  Releases ; bascule on/off dans le menu → Préférences.
+- Détection automatique architecture arm64/amd64 et de la passerelle (`lib/detect.sh`).
+- Tout persiste dans `/data/unimarket/` (survit aux updates firmware) + services systemd.
+- Contrat d'ajout d'app : dossier `apps/<nom>/` avec `label`, `repo`, `install.sh`, `uninstall.sh`.
